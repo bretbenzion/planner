@@ -95,6 +95,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
 .date-nav .date-label { flex: 1; text-align: center; }
 .date-nav .date-label .main { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; }
 .date-nav .date-label .sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.date-nav .date-label .sup { font-size: 11px; color: var(--text3); margin-bottom: 1px; }
 .today-btn { border: 1px solid var(--border2) !important; background: var(--surface) !important; font-size: 11px !important; font-weight: 500 !important; padding: 0 10px !important; width: auto !important; font-family: 'DM Sans', sans-serif !important; }
 
 /* ── TICKER VIEW ── */
@@ -363,7 +364,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
 <div id="app">
   <div id="header">
     <h1 id="header-title">Planner</h1>
-    <button class="icon-btn" id="btn-today" title="Go to today">⊙</button>
     <button class="icon-btn" id="btn-add-task" title="Add task">＋</button>
   </div>
   <div id="nav">
@@ -383,6 +383,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
           <div class="date-nav" id="ticker-date-nav">
             <button id="ticker-prev">‹</button>
             <div class="date-label">
+              <div class="sup" id="ticker-date-year"></div>
               <div class="main" id="ticker-date-label"></div>
               <div class="sub" id="ticker-date-sub"></div>
             </div>
@@ -400,6 +401,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
         <div class="date-nav" id="day-date-nav">
           <button id="day-prev">‹</button>
           <div class="date-label">
+            <div class="sup" id="day-date-year"></div>
             <div class="main" id="day-date-label"></div>
             <div class="sub" id="day-date-sub"></div>
           </div>
@@ -415,21 +417,22 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
       </div>
 
       <!-- WEEK -->
-      <div class="view" id="view-week">
-        <div class="date-nav" style="margin-bottom:10px;">
-          <button id="week-prev">‹</button>
-          <div class="date-label">
-            <div class="main" id="week-label"></div>
+      <div class="view" id="view-week" style="padding:0;">
+        <div style="padding:12px 12px 0;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;">
+          <div class="date-nav" style="margin-bottom:8px;">
+            <button id="week-prev">‹</button>
+            <div class="date-label">
+              <div class="main" id="week-label"></div>
+              <div class="sub" id="week-year-label"></div>
+            </div>
+            <button class="today-btn" id="week-today">Today</button>
+            <button id="week-next">›</button>
           </div>
-          <button class="today-btn" id="week-today">Today</button>
-          <button id="week-next">›</button>
+          <!-- day header strip -->
+          <div id="week-day-headers" style="display:grid;grid-template-columns:48px repeat(7,1fr);gap:0;padding-bottom:4px;"></div>
+          <button id="gen-week-btn" style="width:100%;margin-bottom:8px;background:var(--accent-light);color:var(--accent);border:1px solid #c0d7f0;border-radius:8px;padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-align:left;">⚡ Generate week from routines</button>
         </div>
-        <div class="week-grid" id="week-grid"></div>
-        <div class="gen-section">
-          <h3>⚡ Generate week from routines</h3>
-          <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Apply all recurring tasks to the current week view. Existing tasks are not overwritten.</p>
-          <button class="btn-primary" id="gen-week-btn">Generate this week</button>
-        </div>
+        <div id="week-ticker-body" style="position:relative;"></div>
       </div>
 
       <!-- ALL TASKS -->
@@ -445,7 +448,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
 
       <!-- CATEGORIES -->
       <div class="view" id="view-categories">
-        <div class="info-bar">ℹ Color-coded categories help organize tasks in all views.</div>
         <div class="cat-list" id="cat-list"></div>
         <button class="add-task-btn" id="add-cat-btn" style="margin-top:8px;">＋ Add category</button>
       </div>
@@ -463,30 +465,11 @@ html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-s
             <span class="label">Import</span>
             <span class="desc">Restore from JSON file</span>
           </button>
-          <button class="data-btn" id="btn-export-week">
-            <span class="icon">📋</span>
-            <span class="label">Export Week</span>
-            <span class="desc">Current week as JSON</span>
-          </button>
-          <button class="data-btn" id="btn-clear">
+          <button class="data-btn" id="btn-clear" style="grid-column:1/-1;">
             <span class="icon">🗑</span>
-            <span class="label">Clear All</span>
-            <span class="desc">Erase all data</span>
+            <span class="label">Clear All Data</span>
+            <span class="desc">Permanently erase everything</span>
           </button>
-        </div>
-        <div class="gen-section" style="margin-bottom:12px;">
-          <h3>⏱ Add task relative to now</h3>
-          <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Schedule a task a certain amount of time from the current moment.</p>
-          <div class="rel-grid">
-            <div class="rel-item"><input type="number" id="rel-days" min="0" value="0" placeholder="0"><label>Days</label></div>
-            <div class="rel-item"><input type="number" id="rel-hours" min="0" max="23" value="0" placeholder="0"><label>Hours</label></div>
-            <div class="rel-item"><input type="number" id="rel-mins" min="0" max="59" value="0" placeholder="0"><label>Minutes</label></div>
-          </div>
-          <button class="btn-primary" id="rel-add-btn" style="margin-top:10px;">Add task at this time</button>
-        </div>
-        <div class="gen-section">
-          <h3>📊 Stats</h3>
-          <div id="stats-content" style="font-size:13px;color:var(--text2);margin-top:8px;line-height:1.8;"></div>
         </div>
         <input type="file" id="import-input" accept=".json" style="display:none">
       </div>
@@ -516,13 +499,7 @@ const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DAY_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-const DEFAULT_CATS = [
-  { id:'c1', name:'Work', color:'#2d5a8e' },
-  { id:'c2', name:'Health', color:'#3a7d5c' },
-  { id:'c3', name:'Personal', color:'#c47a2b' },
-  { id:'c4', name:'Sleep', color:'#6b5e9e' },
-  { id:'c5', name:'Social', color:'#b94040' },
-];
+const DEFAULT_CATS = [];
 
 function loadData() {
   try {
@@ -539,6 +516,9 @@ function loadData() {
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
+
+// Safety-save on page unload
+window.addEventListener('beforeunload', saveData);
 
 let db = loadData();
 
@@ -563,7 +543,11 @@ function addDays(d, n) {
 }
 
 function startOfWeek(d) {
-  const r = new Date(d); r.setDate(r.getDate() - r.getDay()); return r;
+  const r = new Date(d);
+  const day = r.getDay();
+  const diff = (day === 0) ? -6 : 1 - day;
+  r.setDate(r.getDate() + diff);
+  return r;
 }
 
 function fmtTime(t) {
@@ -586,35 +570,18 @@ function isToday(d) { return dateKey(d) === dateKey(new Date()); }
 
 function getCat(id) { return db.categories.find(c=>c.id===id) || {name:'',color:'#a09a93'}; }
 
-// Tasks for a specific date (including recurring)
+// Tasks for a specific date — only explicit dated tasks (recurring templates are stamped via generateWeek)
 function tasksForDate(dk) {
-  const d = parseDate(dk);
-  const dow = d.getDay();
-  return db.tasks.filter(t => {
-    if (t.recurring) {
-      return t.recurDays && t.recurDays.includes(dow);
-    } else {
-      return t.date === dk;
-    }
-  }).sort((a,b) => (a.startTime||'99:99') < (b.startTime||'99:99') ? -1 : 1);
+  return db.tasks.filter(t => !t.recurring && t.date === dk)
+    .sort((a,b) => (a.startTime||'99:99') < (b.startTime||'99:99') ? -1 : 1);
 }
 
-function isDone(task, dk) {
-  if (task.recurring) {
-    return task.doneLog && task.doneLog.includes(dk);
-  }
-  return task.done;
+function isDone(task) {
+  return !!task.done;
 }
 
-function toggleDone(task, dk) {
-  if (task.recurring) {
-    task.doneLog = task.doneLog || [];
-    const i = task.doneLog.indexOf(dk);
-    if (i >= 0) task.doneLog.splice(i,1);
-    else task.doneLog.push(dk);
-  } else {
-    task.done = !task.done;
-  }
+function toggleDone(task) {
+  task.done = !task.done;
   saveData();
 }
 
@@ -655,109 +622,193 @@ function renderView(name) {
 function renderAll() { renderView(currentView); }
 
 // ══════════════════════════════════════════
-// TICKER VIEW
+// TICKER VIEW — proportional blocks
 // ══════════════════════════════════════════
+const PX_PER_MIN = 1.2; // pixels per minute → 72px/hour
+const PX_PER_HOUR = PX_PER_MIN * 60;
+
+function timeToMins(t) {
+  if (!t) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
 function renderTicker() {
   const dk = dateKey(viewDate);
   const tasks = tasksForDate(dk);
 
+  document.getElementById('ticker-date-year').textContent = viewDate.getFullYear();
   document.getElementById('ticker-date-label').textContent = fmtDateShort(viewDate);
   document.getElementById('ticker-date-sub').textContent = DAY_FULL[viewDate.getDay()];
 
   const wrap = document.getElementById('ticker-wrap');
   wrap.innerHTML = '';
+  wrap.style.position = 'relative';
+
+  // ── Hour grid lines ──
+  const LABEL_W = 56;
+  const TASK_L = LABEL_W + 4;
+
+  const gridLayer = document.createElement('div');
+  gridLayer.style.cssText = `position:relative;width:100%;height:${24 * PX_PER_HOUR}px;`;
 
   for (let h = 0; h < 24; h++) {
-    const row = document.createElement('div');
-    row.className = 'hour-row';
-    row.id = `hour-${h}`;
-
-    const label = document.createElement('div');
-    label.className = 'hour-label';
-    label.textContent = h === 0 ? '12am' : h < 12 ? `${h}am` : h === 12 ? '12pm' : `${h-12}pm`;
-    row.appendChild(label);
-
-    const taskCol = document.createElement('div');
-    taskCol.className = 'hour-tasks';
-
-    const hourTasks = tasks.filter(t => {
-      if (!t.startTime) return false;
-      return parseInt(t.startTime.split(':')[0]) === h;
-    });
-
-    hourTasks.forEach(task => {
-      const cat = getCat(task.categoryId);
-      const done = isDone(task, dk);
-      const pill = document.createElement('div');
-      pill.className = 'task-pill' + (done ? ' done' : '');
-      pill.style.cssText = `background:${cat.color}18;color:${cat.color};`;
-      pill.innerHTML = `
-        <div class="tp-check">${done?'✓':''}</div>
-        <div style="flex:1">
-          <div class="tp-title">${esc(task.title)}</div>
-          <div class="tp-time">${fmtTime(task.startTime)}${task.endTime?' – '+fmtTime(task.endTime):''}</div>
-        </div>
-      `;
-      pill.addEventListener('click', (e) => {
-        if (e.target.closest('.tp-check')) { toggleDone(task,dk); renderTicker(); return; }
-        openEditTask(task, dk);
-      });
-      taskCol.appendChild(pill);
-    });
-
-    row.appendChild(taskCol);
-    wrap.appendChild(row);
+    const top = h * PX_PER_HOUR;
+    // label
+    const lbl = document.createElement('div');
+    lbl.style.cssText = `position:absolute;top:${top}px;left:0;width:${LABEL_W}px;
+      font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);
+      text-align:right;padding-right:8px;padding-top:3px;user-select:none;`;
+    lbl.textContent = h===0?'12am':h<12?`${h}am`:h===12?'12pm':`${h-12}pm`;
+    gridLayer.appendChild(lbl);
+    // line
+    const line = document.createElement('div');
+    line.style.cssText = `position:absolute;top:${top}px;left:${LABEL_W}px;right:0;
+      height:1px;background:var(--border);`;
+    gridLayer.appendChild(line);
+    // half-hour tick
+    if (h < 24) {
+      const halfLine = document.createElement('div');
+      halfLine.style.cssText = `position:absolute;top:${top + PX_PER_HOUR/2}px;left:${LABEL_W}px;right:0;
+        height:1px;background:var(--border);opacity:.4;`;
+      gridLayer.appendChild(halfLine);
+    }
   }
 
-  // Untimed tasks strip
+  // ── Timed task blocks ──
+  const timedTasks = tasks.filter(t => t.startTime);
+  // Simple column-overlap detection
+  // Assign column index per task
+  const cols = []; // each col is array of {end} 
+  const taskCols = timedTasks.map(task => {
+    const s = timeToMins(task.startTime);
+    const e = task.endTime ? timeToMins(task.endTime) : s + 30;
+    let col = 0;
+    while (cols[col] && cols[col] > s + 1) col++;
+    cols[col] = e;
+    return col;
+  });
+  const totalCols = Math.max(1, ...taskCols.map(c=>c+1));
+
+  timedTasks.forEach((task, idx) => {
+    const cat = getCat(task.categoryId);
+    const done = isDone(task);
+    const startMins = timeToMins(task.startTime);
+    const endMins = task.endTime ? timeToMins(task.endTime) : startMins + 30;
+    const durationMins = Math.max(15, endMins - startMins);
+    const topPx = startMins * PX_PER_MIN;
+    const heightPx = Math.max(22, durationMins * PX_PER_MIN);
+
+    const col = taskCols[idx];
+    const colW = (100 - 2) / totalCols; // percent width
+    const leftPct = col * colW;
+
+    const block = document.createElement('div');
+    block.style.cssText = `
+      position:absolute;
+      top:${topPx}px;
+      height:${heightPx}px;
+      left:calc(${TASK_L}px + ${leftPct}%);
+      width:calc(${colW}% - 4px);
+      background:${cat.color}20;
+      border-left:3px solid ${cat.color};
+      border-radius:5px;
+      padding:3px 6px;
+      cursor:pointer;
+      overflow:hidden;
+      transition:opacity .15s;
+      ${done ? 'opacity:.4;' : ''}
+      box-sizing:border-box;
+    `;
+
+    const titleEl = document.createElement('div');
+    titleEl.style.cssText = `font-size:12px;font-weight:600;color:${cat.color};line-height:1.3;
+      ${done ? 'text-decoration:line-through;' : ''}
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+    titleEl.textContent = task.title;
+    block.appendChild(titleEl);
+
+    if (heightPx > 30) {
+      const timeEl = document.createElement('div');
+      timeEl.style.cssText = `font-family:'DM Mono',monospace;font-size:10px;color:${cat.color};opacity:.75;`;
+      timeEl.textContent = fmtTime(task.startTime) + (task.endTime ? ' – ' + fmtTime(task.endTime) : '');
+      block.appendChild(timeEl);
+    }
+
+    // Completable checkbox
+    if (task.completable) {
+      const chk = document.createElement('div');
+      chk.style.cssText = `position:absolute;top:4px;right:4px;width:14px;height:14px;
+        border-radius:3px;border:1.5px solid ${cat.color};display:flex;align-items:center;
+        justify-content:center;font-size:10px;color:${cat.color};background:${done?cat.color:'transparent'};`;
+      chk.textContent = done ? '✓' : '';
+      chk.style.color = done ? '#fff' : cat.color;
+      chk.addEventListener('click', e => { e.stopPropagation(); toggleDone(task); renderTicker(); });
+      block.appendChild(chk);
+    }
+
+    block.addEventListener('click', () => openEditTask(task, dk));
+    gridLayer.appendChild(block);
+  });
+
+  wrap.appendChild(gridLayer);
+
+  // ── Untimed tasks strip ──
   const untimedTasks = tasks.filter(t => !t.startTime);
   if (untimedTasks.length) {
     const strip = document.createElement('div');
-    strip.style.cssText = 'padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface2);';
-    strip.innerHTML = '<div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Untimed</div>';
+    strip.style.cssText = 'padding:6px 10px 6px 8px;border-bottom:2px solid var(--border2);background:var(--surface2);display:flex;flex-wrap:wrap;gap:4px;align-items:center;';
+    const lbl = document.createElement('span');
+    lbl.style.cssText = 'font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-right:4px;';
+    lbl.textContent = 'Untimed';
+    strip.appendChild(lbl);
     untimedTasks.forEach(task => {
       const cat = getCat(task.categoryId);
-      const done = isDone(task, dk);
+      const done = isDone(task);
       const pill = document.createElement('div');
-      pill.className = 'task-pill' + (done?' done':'');
-      pill.style.cssText = `background:${cat.color}18;color:${cat.color};margin-bottom:3px;`;
-      pill.innerHTML = `<div class="tp-check">${done?'✓':''}</div><div class="tp-title">${esc(task.title)}</div>`;
-      pill.addEventListener('click', (e) => {
-        if (e.target.closest('.tp-check')) { toggleDone(task,dk); renderTicker(); return; }
-        openEditTask(task, dk);
-      });
+      pill.style.cssText = `background:${cat.color}20;color:${cat.color};border-left:3px solid ${cat.color};
+        border-radius:5px;padding:3px 8px;font-size:12px;font-weight:500;cursor:pointer;
+        display:flex;align-items:center;gap:5px;${done?'opacity:.4;text-decoration:line-through;':''}`;
+      if (task.completable) {
+        const chk = document.createElement('span');
+        chk.style.cssText = `width:12px;height:12px;border-radius:2px;border:1.5px solid ${cat.color};
+          display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;
+          background:${done?cat.color:'transparent'};color:${done?'#fff':cat.color};`;
+        chk.textContent = done ? '✓' : '';
+        chk.addEventListener('click', e => { e.stopPropagation(); toggleDone(task); renderTicker(); });
+        pill.appendChild(chk);
+      }
+      const t = document.createElement('span');
+      t.textContent = task.title;
+      pill.appendChild(t);
+      pill.addEventListener('click', () => openEditTask(task, dk));
       strip.appendChild(pill);
     });
     wrap.prepend(strip);
   }
 
-  // Time line
+  // ── Current time line ──
   if (isToday(viewDate)) {
     const now = new Date();
-    const pct = (now.getHours()*60 + now.getMinutes()) / (24*60);
-    const totalH = 24 * 60; // px per hour row ~ 60
-    const topPx = (now.getHours() * 60 + now.getMinutes()) * 1; // 1px/min
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const topPx = nowMins * PX_PER_MIN;
 
-    const line = document.createElement('div');
-    line.id = 'time-line';
-    line.style.top = topPx + 'px';
-    line.innerHTML = `<div id="time-line-dot"></div><div id="time-line-bar"></div>`;
+    const timeLine = document.createElement('div');
+    timeLine.id = 'time-line';
+    timeLine.style.cssText = `position:absolute;top:${topPx}px;left:0;right:0;z-index:10;
+      pointer-events:none;display:flex;align-items:center;`;
+    timeLine.innerHTML = `<div id="time-line-dot" style="margin-left:${LABEL_W - 5}px;"></div><div id="time-line-bar"></div>`;
+    gridLayer.appendChild(timeLine);
+
     const nowLabel = document.createElement('div');
     nowLabel.id = 'time-now-label';
     nowLabel.textContent = fmtTime(String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'));
-    nowLabel.style.top = (topPx-8)+'px';
-    nowLabel.style.left = '0';
-    nowLabel.style.position = 'absolute';
-    nowLabel.style.zIndex = '11';
-    wrap.style.position = 'relative';
-    wrap.appendChild(line);
-    wrap.appendChild(nowLabel);
+    nowLabel.style.cssText = `position:absolute;top:${topPx - 8}px;left:0;z-index:11;`;
+    gridLayer.appendChild(nowLabel);
 
-    // Scroll to current hour
-    setTimeout(()=>{
+    setTimeout(() => {
       const scroll = document.getElementById('ticker-scroll');
-      const hourEl = document.getElementById(`hour-${now.getHours()}`);
-      if (hourEl && scroll) scroll.scrollTop = Math.max(0, hourEl.offsetTop - 80);
+      if (scroll) scroll.scrollTop = Math.max(0, topPx - 120);
     }, 50);
   }
 }
@@ -766,13 +817,13 @@ function renderTicker() {
 document.getElementById('ticker-prev').addEventListener('click', ()=>{ viewDate=addDays(viewDate,-1); renderTicker(); });
 document.getElementById('ticker-next').addEventListener('click', ()=>{ viewDate=addDays(viewDate,1); renderTicker(); });
 document.getElementById('ticker-today').addEventListener('click', ()=>{ viewDate=new Date(); renderTicker(); });
-document.getElementById('btn-today').addEventListener('click', ()=>{ viewDate=new Date(); renderView(currentView); });
 
 // ══════════════════════════════════════════
 // DAY VIEW
 // ══════════════════════════════════════════
 function renderDay() {
   const dk = dateKey(viewDate);
+  document.getElementById('day-date-year').textContent = viewDate.getFullYear();
   document.getElementById('day-date-label').textContent = fmtDateShort(viewDate);
   document.getElementById('day-date-sub').textContent = DAY_FULL[viewDate.getDay()];
 
@@ -790,23 +841,25 @@ function renderDay() {
   } else {
     tasks.forEach(task => {
       const cat = getCat(task.categoryId);
-      const done = isDone(task, dk);
+      const done = isDone(task);
       const card = document.createElement('div');
       card.className = 'day-task-card' + (done?' done':'');
       card.style.borderLeftColor = cat.color;
       card.innerHTML = `
-        <div class="dtc-check" style="border-color:${cat.color};color:${cat.color}">${done?'✓':''}</div>
+        ${task.completable ? `<div class="dtc-check" style="border-color:${cat.color};color:${cat.color}">${done?'✓':''}</div>` : ''}
         <div class="dtc-body">
           <div class="dtc-title">${esc(task.title)}</div>
           <div class="dtc-meta">
             ${task.startTime ? `<span>⏱ ${fmtTime(task.startTime)}${task.endTime?' – '+fmtTime(task.endTime):''}</span>` : ''}
             ${cat.name ? `<span style="color:${cat.color}">● ${esc(cat.name)}</span>` : ''}
-            ${task.recurring ? `<span class="recur-badge">Recurring</span>` : ''}
+            ${task.fromRecurring ? `<span class="recur-badge">From routine</span>` : ''}
           </div>
           ${task.note ? `<div class="dtc-note">${esc(task.note)}</div>` : ''}
         </div>
       `;
-      card.querySelector('.dtc-check').addEventListener('click', (e)=>{ e.stopPropagation(); toggleDone(task,dk); renderDay(); });
+      if (task.completable) {
+        card.querySelector('.dtc-check').addEventListener('click', (e)=>{ e.stopPropagation(); toggleDone(task); renderDay(); });
+      }
       card.addEventListener('click', ()=>openEditTask(task, dk));
       container.appendChild(card);
     });
@@ -819,76 +872,216 @@ document.getElementById('day-today').addEventListener('click', ()=>{ viewDate=ne
 document.getElementById('day-add-btn').addEventListener('click', ()=>openAddTask({ date: dateKey(viewDate) }));
 
 // ══════════════════════════════════════════
-// WEEK VIEW
+// WEEK VIEW (hourly ticker)
 // ══════════════════════════════════════════
 function renderWeek() {
   const today = new Date();
   const weekStart = addDays(startOfWeek(today), weekOffset * 7);
   const weekEnd = addDays(weekStart, 6);
   document.getElementById('week-label').textContent = `${fmtDateShort(weekStart)} – ${fmtDateShort(weekEnd)}`;
+  document.getElementById('week-year-label').textContent = weekStart.getFullYear();
 
-  const grid = document.getElementById('week-grid');
-  grid.innerHTML = '';
-
+  // Build day headers
+  const headers = document.getElementById('week-day-headers');
+  headers.innerHTML = '<div></div>'; // spacer for hour column
   for (let i = 0; i < 7; i++) {
     const day = addDays(weekStart, i);
-    const dk = dateKey(day);
-    const tasks = tasksForDate(dk);
-    const todayClass = isToday(day) ? ' today' : '';
+    const isTod = isToday(day);
+    const hdr = document.createElement('div');
+    hdr.style.cssText = `text-align:center;padding:2px 1px;border-radius:6px;cursor:pointer;${isTod?'background:var(--accent);color:#fff':''}`;
+    hdr.innerHTML = `<div style="font-size:9px;font-weight:500;${isTod?'color:rgba(255,255,255,.8)':'color:var(--text3)'};text-transform:uppercase;letter-spacing:.4px">${DAY_NAMES[day.getDay()]}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:600">${day.getDate()}</div>`;
+    hdr.addEventListener('click', ()=>{ viewDate=day; showView('ticker'); });
+    headers.appendChild(hdr);
+  }
 
+  // Build hourly body — proportional absolute layout
+  const body = document.getElementById('week-ticker-body');
+  body.innerHTML = '';
+  body.style.position = 'relative';
+
+  // Pre-fetch tasks for each day
+  const dayKeys = [];
+  const dayTasks = [];
+  for (let i = 0; i < 7; i++) {
+    const dk = dateKey(addDays(weekStart, i));
+    dayKeys.push(dk);
+    dayTasks.push(tasksForDate(dk));
+  }
+
+  // Untimed strip
+  const hasUntimed = dayTasks.some(tasks => tasks.some(t => !t.startTime));
+  const UNTIMED_H = hasUntimed ? 28 : 0;
+  if (hasUntimed) {
+    const strip = document.createElement('div');
+    strip.style.cssText = `display:grid;grid-template-columns:48px repeat(7,1fr);border-bottom:2px solid var(--border2);background:var(--surface2);height:${UNTIMED_H}px;`;
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'padding:4px;font-family:"DM Mono",monospace;font-size:9px;color:var(--text3);text-align:right;line-height:20px;';
+    lbl.textContent = '·';
+    strip.appendChild(lbl);
+    for (let i = 0; i < 7; i++) {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'padding:1px 2px;border-left:1px solid var(--border);overflow:hidden;';
+      dayTasks[i].filter(t=>!t.startTime).forEach(task => {
+        const cat = getCat(task.categoryId);
+        const p = document.createElement('div');
+        p.style.cssText = `background:${cat.color}22;color:${cat.color};border-left:2px solid ${cat.color};border-radius:3px;padding:1px 3px;font-size:9px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;`;
+        p.title = task.title; p.textContent = task.title;
+        p.addEventListener('click', ()=>openEditTask(task, dayKeys[i]));
+        cell.appendChild(p);
+      });
+      strip.appendChild(cell);
+    }
+    body.appendChild(strip);
+  }
+
+  // Grid + proportional tasks container
+  const W_PX_PER_MIN = 0.9; // week view is more compressed
+  const W_PX_PER_HOUR = W_PX_PER_MIN * 60;
+  const TOTAL_H = 24 * W_PX_PER_HOUR;
+  const LABEL_COL = 48;
+
+  const grid = document.createElement('div');
+  grid.style.cssText = `position:relative;height:${TOTAL_H}px;display:grid;grid-template-columns:${LABEL_COL}px repeat(7,1fr);`;
+
+  // Left label column
+  const labelCol = document.createElement('div');
+  labelCol.style.cssText = 'position:relative;';
+  for (let h = 0; h < 24; h++) {
+    const lbl = document.createElement('div');
+    lbl.id = `week-hour-${h}`;
+    lbl.style.cssText = `position:absolute;top:${h*W_PX_PER_HOUR}px;right:0;padding-right:4px;
+      font-family:"DM Mono",monospace;font-size:10px;color:var(--text3);text-align:right;padding-top:2px;user-select:none;`;
+    lbl.textContent = h===0?'12am':h<12?`${h}am`:h===12?'12pm':`${h-12}pm`;
+    labelCol.appendChild(lbl);
+  }
+  grid.appendChild(labelCol);
+
+  // Day columns
+  for (let i = 0; i < 7; i++) {
     const col = document.createElement('div');
-    col.className = 'week-day-col';
-    col.innerHTML = `
-      <div class="week-day-header${todayClass}" data-dk="${dk}">
-        <div class="wd-name">${DAY_NAMES[day.getDay()]}</div>
-        <div class="wd-num">${day.getDate()}</div>
-      </div>
-      <div class="week-day-tasks" id="wdt-${dk}"></div>
-    `;
-    col.querySelector('.week-day-header').addEventListener('click', ()=>{ viewDate=day; showView('day'); });
+    col.style.cssText = 'position:relative;border-left:1px solid var(--border);';
 
-    const taskCol = col.querySelector(`#wdt-${dk}`);
-    const maxShow = 4;
-    tasks.slice(0, maxShow).forEach(task => {
-      const cat = getCat(task.categoryId);
-      const pill = document.createElement('div');
-      pill.className = 'week-mini-task';
-      pill.style.cssText = `background:${cat.color}22;color:${cat.color};`;
-      pill.title = task.title;
-      pill.textContent = task.title;
-      pill.addEventListener('click', ()=>{ viewDate=day; showView('ticker'); });
-      taskCol.appendChild(pill);
-    });
-    if (tasks.length > maxShow) {
-      const more = document.createElement('div');
-      more.className = 'week-more';
-      more.textContent = `+${tasks.length-maxShow} more`;
-      taskCol.appendChild(more);
+    // Hour lines inside column
+    for (let h = 0; h < 24; h++) {
+      const line = document.createElement('div');
+      line.style.cssText = `position:absolute;top:${h*W_PX_PER_HOUR}px;left:0;right:0;height:1px;background:var(--border);`;
+      col.appendChild(line);
+      const half = document.createElement('div');
+      half.style.cssText = `position:absolute;top:${h*W_PX_PER_HOUR + W_PX_PER_HOUR/2}px;left:0;right:0;height:1px;background:var(--border);opacity:.35;`;
+      col.appendChild(half);
     }
 
+    // Task blocks for this day
+    dayTasks[i].filter(t=>t.startTime).forEach(task => {
+      const cat = getCat(task.categoryId);
+      const done = isDone(task, dayKeys[i]);
+      const startMins = timeToMins(task.startTime);
+      const endMins = task.endTime ? timeToMins(task.endTime) : startMins + 30;
+      const topPx = startMins * W_PX_PER_MIN;
+      const heightPx = Math.max(14, (endMins - startMins) * W_PX_PER_MIN);
+
+      const block = document.createElement('div');
+      block.style.cssText = `position:absolute;top:${topPx}px;left:2px;right:2px;height:${heightPx}px;
+        background:${cat.color}22;border-left:2px solid ${cat.color};border-radius:3px;
+        padding:1px 3px;cursor:pointer;overflow:hidden;z-index:2;
+        ${done?'opacity:.4;':''}`;
+      block.title = `${task.title} ${fmtTime(task.startTime)}${task.endTime?' – '+fmtTime(task.endTime):''}`;
+
+      const t = document.createElement('div');
+      t.style.cssText = `font-size:9px;font-weight:600;color:${cat.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${done?'text-decoration:line-through;':''}`;
+      t.textContent = task.title;
+      block.appendChild(t);
+      block.addEventListener('click', ()=>openEditTask(task, dayKeys[i]));
+      col.appendChild(block);
+    });
+
     grid.appendChild(col);
+  }
+  body.appendChild(grid);
+
+  // Time indicator line (full width)
+  if (today >= weekStart && today <= addDays(weekEnd, 1)) {
+    const now = new Date();
+    const nowMins = now.getHours()*60 + now.getMinutes();
+    const topPx = nowMins * W_PX_PER_MIN + UNTIMED_H;
+    const line = document.createElement('div');
+    line.style.cssText = `position:absolute;top:${topPx}px;left:${LABEL_COL}px;right:0;height:2px;background:var(--ticker);opacity:.85;pointer-events:none;z-index:10;`;
+    const dot = document.createElement('div');
+    dot.style.cssText = 'position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--ticker);';
+    line.appendChild(dot);
+    body.appendChild(line);
+    setTimeout(()=>{
+      const view = document.getElementById('view-week');
+      const firstHourEl = document.getElementById(`week-hour-${now.getHours()}`);
+      if (firstHourEl && view) {
+        view.scrollTop = Math.max(0, UNTIMED_H + now.getHours()*W_PX_PER_HOUR - 100);
+      }
+    }, 50);
   }
 }
 
 document.getElementById('week-prev').addEventListener('click', ()=>{ weekOffset--; renderWeek(); });
 document.getElementById('week-next').addEventListener('click', ()=>{ weekOffset++; renderWeek(); });
 document.getElementById('week-today').addEventListener('click', ()=>{ weekOffset=0; renderWeek(); });
+
 document.getElementById('gen-week-btn').addEventListener('click', generateWeek);
 
 function generateWeek() {
   const today = new Date();
-  const weekStart = addDays(startOfWeek(today), weekOffset*7);
-  let added = 0;
-  for (let i=0;i<7;i++) {
+  const weekStart = addDays(startOfWeek(today), weekOffset * 7);
+  const routines = db.tasks.filter(t => t.recurring);
+
+  if (!routines.length) {
+    openModal('No Routines', `
+      <p style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:16px;">You have no recurring tasks set up yet. Create a task and check "Recurring (weekly)" to define a routine.</p>
+      <button class="btn-secondary" onclick="closeModal()">OK</button>
+    `);
+    return;
+  }
+
+  let added = 0, skipped = 0;
+  for (let i = 0; i < 7; i++) {
     const day = addDays(weekStart, i);
     const dk = dateKey(day);
     const dow = day.getDay();
-    const recurTasks = db.tasks.filter(t=>t.recurring && t.recurDays && t.recurDays.includes(dow));
-    // they already show automatically – no duplication needed, they're recurring
-    added += recurTasks.length;
+
+    routines.forEach(routine => {
+      if (!routine.recurDays || !routine.recurDays.includes(dow)) return;
+      // Check if a stamped copy from this routine already exists for this date
+      const alreadyExists = db.tasks.some(t =>
+        !t.recurring && t.date === dk && t.fromRecurringId === routine.id
+      );
+      if (alreadyExists) { skipped++; return; }
+      // Stamp a concrete copy
+      db.tasks.push({
+        id: uid(),
+        title: routine.title,
+        note: routine.note || '',
+        categoryId: routine.categoryId || '',
+        completable: routine.completable || false,
+        date: dk,
+        startTime: routine.startTime || null,
+        endTime: routine.endTime || null,
+        recurring: false,
+        fromRecurringId: routine.id, // link back to template
+        fromRecurring: true,         // display badge
+        done: false,
+      });
+      added++;
+    });
   }
-  alert(`Recurring tasks are automatically shown. ${added} recurring task slot(s) apply to this week.`);
+
+  saveData();
   renderWeek();
+
+  const msg = added > 0
+    ? `Added ${added} task${added!==1?'s':''} from routines.${skipped?' '+skipped+' already existed and were skipped.':''}`
+    : `Nothing new to add — all routine tasks for this week already exist.`;
+  openModal('Week Generated', `
+    <p style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:16px;">${msg}</p>
+    <button class="btn-primary" onclick="closeModal()">Done</button>
+  `);
 }
 
 // ══════════════════════════════════════════
@@ -910,6 +1103,7 @@ function renderAllTasks() {
 function applyTaskFilter() {
   const q = document.getElementById('task-search').value.toLowerCase();
   const cat = document.getElementById('task-filter-cat').value;
+  const todayKey = dateKey(new Date());
 
   let tasks = db.tasks.filter(t => {
     const matchQ = !q || t.title.toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q);
@@ -917,46 +1111,58 @@ function applyTaskFilter() {
     return matchQ && matchC;
   });
 
-  tasks.sort((a,b)=>{
-    const da = a.date||'9999-99-99', db2 = b.date||'9999-99-99';
-    return da < db2 ? -1 : da > db2 ? 1 : 0;
-  });
+  // Split into three buckets
+  const recurring = tasks.filter(t => t.recurring);
+  const upcoming  = tasks.filter(t => !t.recurring && (t.date||'') >= todayKey);
+  const past      = tasks.filter(t => !t.recurring && (t.date||'') < todayKey);
+
+  // recurring: by title; upcoming: oldest→newest; past: newest→oldest
+  recurring.sort((a,b) => (a.title||'').localeCompare(b.title||''));
+  upcoming.sort((a,b)  => (a.date||'') < (b.date||'') ? -1 : 1);
+  past.sort((a,b)      => (a.date||'') > (b.date||'') ? -1 : 1);
+
+  const sorted = [...recurring, ...upcoming, ...past];
 
   const container = document.getElementById('all-tasks-list');
   container.innerHTML = '';
 
-  if (!tasks.length) {
+  if (!sorted.length) {
     container.innerHTML = '<div class="empty"><div class="emoji">🔍</div><p>No tasks found</p></div>';
     return;
   }
 
-  let lastDate = null;
-  tasks.forEach(task => {
-    const dk = task.recurring ? null : task.date;
-    const dateLabel = task.recurring ? 'Recurring' : (dk ? fmtDateLong(parseDate(dk)) : 'Unscheduled');
-    if (dateLabel !== lastDate) {
-      const h = document.createElement('div');
-      h.className = 'all-task-date';
-      h.textContent = dateLabel;
-      container.appendChild(h);
-      lastDate = dateLabel;
+  // Section headers
+  let section = null;
+  sorted.forEach(task => {
+    const isRec = task.recurring;
+    const isPast = !isRec && (task.date||'') < todayKey;
+    const newSection = isRec ? 'routines' : (isPast ? 'past' : 'upcoming');
+    if (newSection !== section) {
+      section = newSection;
+      const hdr = document.createElement('div');
+      hdr.className = 'all-task-date';
+      hdr.textContent = newSection === 'routines' ? 'Routines (templates)' : newSection === 'upcoming' ? 'Upcoming' : 'Past';
+      container.appendChild(hdr);
     }
-    const cat = getCat(task.categoryId);
+    const cat2 = getCat(task.categoryId);
     const card = document.createElement('div');
     card.className = 'day-task-card';
-    card.style.borderLeftColor = cat.color;
+    card.style.borderLeftColor = cat2.color;
     card.innerHTML = `
       <div class="dtc-body">
         <div class="dtc-title">${esc(task.title)}</div>
         <div class="dtc-meta">
+          ${task.date && !isRec ? `<span>📅 ${fmtDateLong(parseDate(task.date))}</span>` : ''}
           ${task.startTime ? `<span>⏱ ${fmtTime(task.startTime)}${task.endTime?' – '+fmtTime(task.endTime):''}</span>` : ''}
-          ${cat.name ? `<span style="color:${cat.color}">● ${esc(cat.name)}</span>` : ''}
-          ${task.recurring ? `<span class="recur-badge">Recurring: ${(task.recurDays||[]).map(d=>DAY_NAMES[d]).join(', ')}</span>` : ''}
+          ${cat2.name ? `<span style="color:${cat2.color}">● ${esc(cat2.name)}</span>` : ''}
+          ${task.recurring ? `<span class="recur-badge">${(task.recurDays||[]).map(d=>DAY_NAMES[d]).join(', ')}</span>` : ''}
+          ${task.fromRecurring ? `<span class="recur-badge">From routine</span>` : ''}
         </div>
         ${task.note ? `<div class="dtc-note">${esc(task.note)}</div>` : ''}
       </div>
     `;
-    card.addEventListener('click', ()=>openEditTask(task, dk||dateKey(new Date())));
+    const dk = task.recurring ? dateKey(new Date()) : (task.date || dateKey(new Date()));
+    card.addEventListener('click', ()=>openEditTask(task, dk));
     container.appendChild(card);
   });
 }
@@ -1001,38 +1207,12 @@ document.getElementById('add-cat-btn').addEventListener('click', ()=>openEditCat
 // ══════════════════════════════════════════
 // DATA VIEW
 // ══════════════════════════════════════════
-function renderData() {
-  const total = db.tasks.length;
-  const recur = db.tasks.filter(t=>t.recurring).length;
-  const timed = db.tasks.filter(t=>!t.recurring&&t.date).length;
-  const notes = Object.keys(db.notes).filter(k=>db.notes[k]).length;
-  document.getElementById('stats-content').innerHTML = `
-    Total tasks: <strong>${total}</strong><br>
-    Recurring tasks: <strong>${recur}</strong><br>
-    Timed/dated tasks: <strong>${timed}</strong><br>
-    Days with notes: <strong>${notes}</strong><br>
-    Categories: <strong>${db.categories.length}</strong>
-  `;
-}
+function renderData() {}
 
 document.getElementById('btn-export').addEventListener('click', ()=>{
   const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `planner-backup-${dateKey(new Date())}.json`;
-  a.click();
-});
-
-document.getElementById('btn-export-week').addEventListener('click', ()=>{
-  const weekStart = addDays(startOfWeek(new Date()), weekOffset*7);
-  const weekData = {};
-  for (let i=0;i<7;i++) {
-    const d = addDays(weekStart,i);
-    const dk = dateKey(d);
-    weekData[dk] = { tasks: tasksForDate(dk), note: db.notes[dk]||'' };
-  }
-  const blob = new Blob([JSON.stringify(weekData,null,2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `planner-week-${dateKey(weekStart)}.json`;
   a.click();
 });
 
@@ -1056,23 +1236,16 @@ document.getElementById('import-input').addEventListener('change', e=>{
 });
 
 document.getElementById('btn-clear').addEventListener('click', ()=>{
-  if (confirm('Clear ALL data? This cannot be undone.')) {
-    db = { tasks:[], notes:{}, categories: DEFAULT_CATS };
-    saveData(); renderAll();
-  }
-});
-
-document.getElementById('rel-add-btn').addEventListener('click', ()=>{
-  const days = parseInt(document.getElementById('rel-days').value)||0;
-  const hours = parseInt(document.getElementById('rel-hours').value)||0;
-  const mins = parseInt(document.getElementById('rel-mins').value)||0;
-  const target = new Date();
-  target.setDate(target.getDate()+days);
-  target.setHours(target.getHours()+hours);
-  target.setMinutes(target.getMinutes()+mins);
-  const dk = dateKey(target);
-  const timeStr = String(target.getHours()).padStart(2,'0')+':'+String(target.getMinutes()).padStart(2,'0');
-  openAddTask({ date: dk, startTime: timeStr });
+  openModal('Clear All Data', `
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6;">This will permanently erase <strong>all tasks, notes, and categories</strong>. There is no undo.</p>
+    <p style="font-size:13px;color:var(--danger);font-weight:600;margin-bottom:20px;">Are you absolutely sure?</p>
+    <button class="btn-danger" id="confirm-clear-btn">Yes, delete everything</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+  `);
+  document.getElementById('confirm-clear-btn').addEventListener('click', ()=>{
+    db = { tasks:[], notes:{}, categories: [] };
+    saveData(); closeModal(); renderAll();
+  });
 });
 
 // ══════════════════════════════════════════
@@ -1152,7 +1325,12 @@ function buildTaskForm(task, defaults) {
 
     <div class="field">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="tf-recurring"${isRec?' checked':''}> Recurring (weekly)
+        <input type="checkbox" id="tf-recurring"${isRec?' checked':''}> Routine (template — use Generate Week to stamp onto days)
+      </label>
+    </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="tf-completable"${t.completable?' checked':''}> Completable (show checkbox)
       </label>
     </div>
 
@@ -1162,6 +1340,10 @@ function buildTaskForm(task, defaults) {
         <div class="check-group">
           ${DAY_NAMES.map((n,i)=>`<div class="day-check"><input type="checkbox" id="dow${i}"${selDays.includes(i)?' checked':''}><label for="dow${i}">${n}</label></div>`).join('')}
         </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Start time <span style="font-weight:300;font-style:italic">(optional)</span></label><input type="time" id="tf-rec-start" value="${t.startTime||''}"></div>
+        <div class="field"><label>End time <span style="font-weight:300;font-style:italic">(optional)</span></label><input type="time" id="tf-rec-end" value="${t.endTime||''}"></div>
       </div>
     </div>
 
@@ -1200,11 +1382,12 @@ function bindTaskForm(task, defaults, dk) {
       title,
       categoryId: document.getElementById('tf-cat').value,
       note: document.getElementById('tf-note').value.trim(),
+      completable: document.getElementById('tf-completable').checked,
       recurring,
       recurDays,
       date: recurring ? null : (document.getElementById('tf-date').value || null),
-      startTime: recurring ? null : (document.getElementById('tf-start').value || null),
-      endTime: recurring ? null : (document.getElementById('tf-end').value || null),
+      startTime: recurring ? (document.getElementById('tf-rec-start').value || null) : (document.getElementById('tf-start').value || null),
+      endTime: recurring ? (document.getElementById('tf-rec-end').value || null) : (document.getElementById('tf-end').value || null),
     };
 
     if (task) {
